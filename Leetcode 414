@@ -1,0 +1,173 @@
+# LeetCode 414 – Third Maximum Number
+
+**Difficulty:** Easy  
+**Language:** Java  
+**Approach:** Single Traversal (Three Variables)
+
+## 1. Problem Statement
+
+Given an integer array `nums`, return the third distinct maximum number in the array.
+
+If the third maximum does not exist, return the maximum number.
+
+**Important:** Duplicate numbers should not be counted.
+
+### Example 1
+
+**Input:**
+```java
+nums = [3, 2, 1]
+```
+**Output:**
+```java
+1
+```
+**Explanation:** The three distinct maximum numbers are 3, 2, 1. So return 1.
+
+### Example 2
+
+**Input:**
+```java
+nums = [1, 2]
+```
+**Output:**
+```java
+2
+```
+**Explanation:** Only two distinct numbers exist. So return the maximum number, 2.
+
+### Example 3
+
+**Input:**
+```java
+nums = [2, 2, 3, 1]
+```
+**Output:**
+```java
+1
+```
+**Explanation:** Distinct numbers are 3, 2, 1. So the third maximum is 1.
+
+## 2. Approach – Three Variables
+
+Instead of sorting the array, maintain three variables:
+
+- `first` → Largest number
+- `second` → Second largest distinct number
+- `third` → Third largest distinct number
+
+Initially, assign `Long.MIN_VALUE` to all three variables.
+
+### Logic
+
+1. Traverse the array using a for loop.
+2. Check whether the current number is already present in first, second or third.
+3. If it is a duplicate, skip it using `continue`.
+4. If the number is greater than first:
+   - Move second into third.
+   - Move first into second.
+   - Store the current number in first.
+5. Otherwise, if the number is greater than second:
+   - Move second into third.
+   - Store the current number in second.
+6. Otherwise, if the number is greater than third:
+   - Store the current number in third.
+7. After the loop:
+   - If third is still Long.MIN_VALUE, return first.
+   - Otherwise, return third.
+
+## 3. Java Code
+
+```java
+class Solution {
+    public int thirdMax(int[] nums) {
+
+        long first = Long.MIN_VALUE;
+        long second = Long.MIN_VALUE;
+        long third = Long.MIN_VALUE;
+
+        for (int num : nums) {
+
+            if (num == first ||
+                num == second ||
+                num == third) {
+                continue;
+            }
+
+            if (num > first) {
+                third = second;
+                second = first;
+                first = num;
+            }
+            else if (num > second) {
+                third = second;
+                second = num;
+            }
+            else if (num > third) {
+                third = num;
+            }
+        }
+
+        if (third == Long.MIN_VALUE) {
+            return (int) first;
+        }
+
+        return (int) third;
+    }
+}
+```
+
+## 4. Dry Run
+
+**Input:**
+```java
+nums = [1, 2, 2, 5, 3, 5]
+```
+
+Initially:
+
+`first = -∞, second = -∞, third = -∞`
+
+| num | first | second | third | Action |
+|---:|---:|---:|---:|---|
+| 1 | 1 | -∞ | -∞ | Update first |
+| 2 | 2 | 1 | -∞ | Shift values |
+| 2 | 2 | 1 | -∞ | Duplicate, skip |
+| 5 | 5 | 2 | 1 | Shift values |
+| 3 | 5 | 3 | 2 | Update second and third |
+| 5 | 5 | 3 | 2 | Duplicate, skip |
+
+Final values:
+
+- First maximum = 5
+- Second maximum = 3
+- Third maximum = 2
+
+**Output: 2**
+
+## 5. Why Long.MIN_VALUE?
+
+We use `long` instead of `int` because `Integer.MIN_VALUE` can itself be a valid input number.
+
+Using `Long.MIN_VALUE` as the initial placeholder helps distinguish an uninitialized position from a valid integer input.
+
+## 6. Complexity Analysis
+
+**Time Complexity: O(n)**
+
+We traverse the array only once.
+
+**Space Complexity: O(1)**
+
+We use only three variables, irrespective of the input size.
+
+## 7. Key Takeaways
+
+- Always consider distinct values.
+- Use `continue` to skip duplicates.
+- Maintain the order of first, second and third.
+- Shift previous maximum values when a new maximum is found.
+- Sorting is not necessary.
+- Single traversal gives O(n) time and O(1) space.
+
+**Pattern:** Array + Three Variables + Single Traversal
